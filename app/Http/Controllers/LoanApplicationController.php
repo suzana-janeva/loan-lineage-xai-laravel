@@ -109,16 +109,16 @@ class LoanApplicationController extends Controller
 
         // 6. Call Flask /explain
         $explainResponse = Http::post("{$flaskUrl}/explain", $payload);
-        $explainData     = $explainResponse->json();
+        $explainData     = $explainResponse->successful() ? $explainResponse->json() : [];
 
         // 7. Save feature importance scores
         $importances = [];
-        foreach ($explainData['features'] as $feature) {
+        foreach ($explainData['features'] ?? [] as $feature) {
             $importances[] = FeatureImportance::create([
                 'prediction_id'    => $prediction->id,
                 'feature_name'     => $feature['feature_name'],
                 'importance_score' => $feature['importance_score'],
-                'explanation_text' => "Base value: {$explainData['base_value']}",
+                'explanation_text' => "Base value: " . ($explainData['base_value'] ?? 0),
             ]);
         }
 
